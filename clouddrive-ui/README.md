@@ -82,6 +82,11 @@ npm run build     # 产出 dist/
 
 ## 几个实现上的取舍
 
+**普通上传的表单与进度**
+`POST /api/files/upload` 接收 `multipart/form-data` 表单，必填 `file` 和 `displayName`。上传到子目录时传 `parentId`，上传到根目录时省略。浏览器端使用 `FormData` 时，让浏览器生成带分隔符的 `Content-Type`。
+
+进度条根据浏览器发送的数据量更新。显示 100% 后，页面仍会等待服务端返回 HTTP 201，再提示上传成功并刷新文件列表和配额。
+
 **文件下载与分享下载**
 我的文件页面通过 axios 携带 `Authorization` 请求文件，使用列表中的 `displayName` 作为下载文件名。
 分享页面通过 `fetch` 携带分享令牌和提取码请求文件，先检查 HTTP 状态，再读取 Blob。下载文件名取自验证分享时返回的 `displayName`。

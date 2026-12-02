@@ -91,6 +91,8 @@ mvn test -DexcludedGroups=      # 连同 @Tag("integration") 的集成测试一�
 | GET | `/api/upload-sessions/{id}` | 查询已收到的分片（断点续传依据） |
 | POST | `/api/upload-sessions/{id}/complete` | 校验清单 → 合并 → 落库 |
 
+断线后，先用原 `sessionId` 查询 `receivedChunkIndexes`，再从第一个缺失的索引继续按序上传。例如 `totalChunks` 为 4、已接收 `[0, 1]` 时，依次上传索引 2 和 3，再调用 `/complete`。如果上一片的响应丢失，也可原样重传该片。服务端已保存该索引时会返回 `duplicate: true` 和原分片信息。
+
 ### 3.4 下载与分享
 
 | 方法 | 路径 | 说明 |

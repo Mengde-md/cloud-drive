@@ -106,6 +106,8 @@ mvn test -DexcludedGroups=      # 连同 @Tag("integration") 的集成测试一�
 | GET | `/api/shares/{token}/download?passcode=` | **匿名**凭提取码下载 |
 | POST | `/api/shares/{token}/save` | 转存到自己的网盘（需登录） |
 
+下载非空文件时，每次请求可带一个 `Range`。例如 10 字节的文件收到 `Range: bytes=2-5` 时返回 HTTP 206、`Content-Range: bytes 2-5/10` 和 4 个字节。`bytes=4-` 从索引 4 下载到末尾，`bytes=-3` 下载最后 3 个字节。起始位置超出文件或一次请求多个区间时，当前 API 返回 HTTP 400。
+
 ### 3.5 回收站
 
 | 方法 | 路径 | 说明 |

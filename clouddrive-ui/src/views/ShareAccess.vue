@@ -64,7 +64,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Document, Download, FolderAdd, Key, Share } from '@element-plus/icons-vue'
@@ -81,17 +81,25 @@ const saving = ref(false)
 
 const token = computed(() => String(route.params.token || ''))
 
+let lookupVersion = 0
+
+// A router can reuse this view when only /s/:token changes. Clear the previous
+// share and ignore any lookup that finishes after the user has moved on.
+watch(
+  () => [token.value, route.query.p], ([, queryPasscode]) => {
+    lookupVersion += 1
+    info.value = null
+    loading.value = false
+    passcode.value = typeof queryPasscode === 'string' ? queryPasscode : ''
+    if (passcode.value) lookup()
+  },
+  { immediate: true },
+)
+
 // 免填链接：.../s/xxx?p=1234 —— 提取码带在查询参数里，
 // 对方点开就直接看到文件，一个字都不用贴。
 // 代价是提取码会进浏览器历史、可能出现在 Referer 和服务端访问日志里，
 // 所以分享方可以自己选要不要用这种链接。
-onMounted(() => {
-  const fromQuery = route.query.p
-  if (fromQuery) {
-    passcode.value = String(fromQuery)
-    lookup()
-  }
-})
 // 这个页面是匿名可访问的，所以不能依赖 Pinia 的登录态守卫，
 // 直接看本地有没有令牌来决定是否显示"转存"。
 const loggedIn = computed(() => Boolean(localStorage.getItem('cd_token')))
@@ -102,15 +110,18 @@ async function lookup() {
     ElMessage.warning('请输入提取码')
     return
   }
+  const version = lookupVersion
+  const requestToken = token.value
   loading.value = true
   try {
     // 这里用 axios 实例（会带上令牌，但后端这个接口是匿名的，带不带都行），
     // 好处是能复用统一的错误提示。
-    info.value = await shareApi.getShareInfo(token.value, passcode.value.trim())
+    const result = await shareApi.getShareInfo(requestToken, passcode.value.trim())
+    if (version === lookupVersion) info.value = result
   } catch (error) {
     // 拦截器已提示"分享不存在或提取码错误"
   } finally {
-    loading.value = false
+    if (version === lookupVersion) loading.value = false
   }
 }
 

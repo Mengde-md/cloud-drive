@@ -126,15 +126,17 @@ async function lookup() {
 }
 
 async function download() {
+  if (downloading.value || !info.value) return
+  // 下载期间可能切换到另一个分享，文件名要与发起请求时的文件一致。
+  const filename = info.value.displayName
   downloading.value = true
   try {
-    // 下载成功后沿用验证分享时取得的文件名。
     const response = await fetch(shareApi.sharedDownloadUrl(token.value, passcode.value.trim()))
     if (!response.ok) {
       ElMessage.error('分享已失效，请重新确认链接和提取码')
       return
     }
-    saveBlob(await response.blob(), info.value.displayName)
+    saveBlob(await response.blob(), filename)
     ElMessage.success('开始下载')
   } catch (error) {
     ElMessage.error('无法连接服务器')

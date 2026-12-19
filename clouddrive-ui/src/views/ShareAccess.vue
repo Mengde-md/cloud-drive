@@ -88,6 +88,7 @@ let lookupVersion = 0
 watch(
   () => [token.value, route.query.p], ([, queryPasscode]) => {
     lookupVersion += 1
+    saving.value = false
     info.value = null
     loading.value = false
     passcode.value = typeof queryPasscode === 'string' ? queryPasscode : ''
@@ -146,14 +147,17 @@ async function download() {
 }
 
 async function save() {
+  if (saving.value || !info.value) return
+  const version = lookupVersion
   saving.value = true
   try {
     const saved = await shareApi.saveShare(token.value, passcode.value.trim(), null, null)
+    if (version !== lookupVersion) return
     ElMessage.success(`已转存到我的文件：${saved.displayName}`)
   } catch (error) {
     // 同名冲突、配额不足均由拦截器提示
   } finally {
-    saving.value = false
+    if (version === lookupVersion) saving.value = false
   }
 }
 </script>

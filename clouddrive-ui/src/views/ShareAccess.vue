@@ -83,10 +83,10 @@ const token = computed(() => String(route.params.token || ''))
 
 let lookupVersion = 0
 
-// A router can reuse this view when only /s/:token changes. Clear the previous
-// share and ignore any lookup that finishes after the user has moved on.
+// 只在分享码或提取码变化时重置，保留切换锚点时已经验证的文件。
 watch(
-  () => [token.value, route.query.p], ([, queryPasscode]) => {
+  [token, () => route.query.p],
+  ([, queryPasscode]) => {
     lookupVersion += 1
     saving.value = false
     info.value = null

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { formatBytes } from '../src/utils.js'
+import { formatBytes, formatTime } from '../src/utils.js'
+
+test('trims timestamps before keeping seconds and handles missing values', () => {
+  assert.equal(formatTime('  2026-01-02T03:04:05.123  '), '2026-01-02 03:04:05')
+  for (const value of ['  ', null, undefined, {}]) assert.equal(formatTime(value), '-')
+})
 
 test('formats byte counts across supported units', () => {
   const cases = [

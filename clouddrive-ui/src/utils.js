@@ -14,8 +14,8 @@ export function formatBytes(bytes) {
 
 /** 把后端返回的 LocalDateTime 字符串收拾成易读格式 */
 export function formatTime(text) {
-  if (!text) return '-'
-  return String(text).replace('T', ' ').slice(0, 19)
+  if (typeof text !== 'string') return '-'
+  return text.trim().replace('T', ' ').slice(0, 19) || '-'
 }
 
 /** 用 blob 触发浏览器下载（下载接口需要带令牌，不能用普通链接） */

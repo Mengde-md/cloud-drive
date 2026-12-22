@@ -51,6 +51,18 @@ for (const failure of ['none', 'denied', 'selection', 'copy']) {
   })
 }
 
+test('leaves the clipboard untouched for missing or blank text', async (t) => {
+  const writes = []
+  browser(t, {
+    clipboard: { writeText: async text => writes.push(text) },
+    execCommand: () => { writes.push('fallback'); return true }
+  })
+  for (const value of [null, undefined, '', '  \n']) assert.equal(await copyText(value), false)
+  assert.deepEqual(writes, [])
+  assert.equal(await copyText(' a '), true)
+  assert.deepEqual(writes, [' a '])
+})
+
 test('falls back when the modern clipboard rejects access', async (t) => {
   let copies = 0
   const { attached } = browser(t, {

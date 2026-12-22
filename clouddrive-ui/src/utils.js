@@ -46,6 +46,7 @@ export function saveBlob(blob, filename) {
  * @returns {Promise<boolean>} 是否复制成功
  */
 export async function copyText(text) {
+  if (typeof text !== 'string' || !text.trim()) return false
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text)

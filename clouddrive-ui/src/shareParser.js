@@ -27,7 +27,8 @@ export function extractShare(input) {
   // 独立提取码只从链接外读取，URL 的其他参数不参与猜测。
   const withoutLinks = text.replace(/https?:\/\/\S+|\/s\/[A-Za-z0-9_-]{8,}\S*/gi, ' ')
   if (!passcode) {
-    const labeled = withoutLinks.match(/(?:提取码|访问码|密码|pwd|code)\s*[:：=]?\s*([A-Za-z0-9]{4,32})/i)
+    // 英文标签需要分隔符，避免把分享码中的 code 或 pwd 当成标签。
+    const labeled = withoutLinks.match(/(?:(?:提取码|访问码|密码)\s*[:：=]?|\b(?:pwd|code)(?:\s*[:：=]|\s+))\s*([A-Za-z0-9]{4,32})/i)
     if (labeled) passcode = labeled[1]
   }
 

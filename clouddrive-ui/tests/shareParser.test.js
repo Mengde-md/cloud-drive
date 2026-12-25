@@ -16,6 +16,13 @@ test('returns empty fields for missing input and accepts a bare share token', ()
   assert.equal(extractToken(link), token)
 })
 
+test('does not extract a passcode from inside a share token', () => {
+  for (const value of ['code123456', 'abpwd123456', 'myCode9876']) {
+    assert.deepEqual(extractShare(value), { token: value, passcode: '' })
+    assert.deepEqual(extractShare(value + ' code: 2468'), { token: value, passcode: '2468' })
+  }
+})
+
 test('parses links, labeled passcodes and separate unlabelled passcodes', () => {
   for (const input of [
     `${token} 2468`,
